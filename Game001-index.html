@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="A fun clicker game - tap to score!">
+    <title>Tap Master - Clicker Game</title>
+
+    <!-- Google AdSense Script (Replace ca-pub-XXXXXX with your actual ID) -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXX" crossorigin="anonymous"></script>
+
+    <!-- Google Analytics (Optional) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXX"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-XXXXXX');
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: white;
+        }
+
+        /* Language Switcher */
+        .lang-switcher {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            z-index: 100;
+        }
+
+        .lang-btn {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+
+        .lang-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+
+        /* Banner Ad Container - Top */
+        .ad-banner-top {
+            width: 100%;
+            max-width: 728px;
+            height: 90px;
+            margin: 10px auto;
+            background: rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            border: 2px dashed rgba(255,255,255,0.3);
+        }
+
+        .ad-label {
+            font-size: 12px;
+            color: rgba(255,255,255,0.6);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        /* Score Board */
+        .score-board {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 20px 0;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .score-label {
+            font-size: 1.2em;
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+
+        .score {
+            font-size: 4em;
+            font-weight: bold;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            transition: transform 0.1s;
+        }
+
+        .score.pop {
+            transform: scale(1.2);
+            color: #ffd700;
+        }
+
+        /* Game Button */
+        .game-btn {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(145deg, #ff6b6b, #ee5a24);
+            color: white;
+            font-size: 1.5em;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(238, 90, 36, 0.4);
+            transition: all 0.1s;
+            margin: 30px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 5px 15px rgba(238, 90, 36, 0.4);
+        }
+
+        .game-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .game-btn:active::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        /* Stats */
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .stat-item {
+            background: rgba(255,255,255,0.1);
+            padding: 15px 25px;
+            border-radius: 15px;
+            min-width: 120px;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        /* Reward Ad Button */
+        .reward-section {
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(255,215,0,0.1);
+            border-radius: 15px;
+            border: 2px solid rgba(255,215,0,0.3);
+        }
+
+        .reward-btn {
+            background: linear-gradient(145deg, #ffd700, #ffed4e);
+            color: #333;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(255,215,0,0.3);
+        }
+
+        .reward-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255,215,0,0.4);
+        }
+
+        .reward-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Interstitial Ad Placeholder */
+        .interstitial-placeholder {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .interstitial-content {
+            background: white;
+            color: #333;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+        }
+
+        .skip-btn {
+            margin-top: 20px;
+            padding: 10px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+
+        /* Footer Ad */
+        .ad-banner-bottom {
+            width: 100%;
+            max-width: 728px;
+            height: 90px;
+            margin: 20px auto;
+            background: rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            border: 2px dashed rgba(255,255,255,0.3);
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 40px;
+            padding: 20px;
+            text-align: center;
+            opacity: 0.7;
+            font-size: 0.9em;
+        }
+
+        footer a {
+            color: white;
+            text-decoration: underline;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            h1 { font-size: 2em; }
+            .score { font-size: 3em; }
+            .game-btn {
+                width: 150px;
+                height: 150px;
+                font-size: 1.2em;
+            }
+            .ad-banner-top, .ad-banner-bottom {
+                height: 60px;
+                margin: 5px;
+            }
+        }
+
+        /* Floating particles */
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            opacity: 0;
+            animation: float 3s ease-out forwards;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        @keyframes float {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100px) scale(1.5);
+            }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <!-- Language Switcher -->
+    <div class="lang-switcher">
+        <button class="lang-btn" onclick="toggleLanguage()" id="langBtn">中文</button>
+    </div>
+
+    <!-- Top Banner Ad Placeholder -->
+    <div class="ad-banner-top">
+        <span class="ad-label">Ad Placeholder - 728x90</span>
+        <!-- 
+        <ins class="adsbygoogle"
+             style="display:inline-block;width:728px;height:90px"
+             data-ad-client="ca-pub-XXXXXX"
+             data-ad-slot="YYYYYY"></ins>
+        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        -->
+    </div>
+
+    <div class="container">
+        <h1 id="gameTitle">Tap Master</h1>
+        <p class="subtitle" id="gameSubtitle">Tap the button as fast as you can!</p>
+
+        <div class="score-board">
+            <div class="score-label" id="scoreLabel">SCORE</div>
+            <div class="score" id="score">0</div>
+        </div>
+
+        <button class="game-btn" id="tapBtn" onclick="handleTap()">TAP ME!</button>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="bestScore">0</div>
+                <div class="stat-label" id="bestLabel">Best</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="tapsPerSec">0</div>
+                <div class="stat-label" id="tpsLabel">Taps/sec</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="totalTaps">0</div>
+                <div class="stat-label" id="totalLabel">Total</div>
+            </div>
+        </div>
+
+        <!-- Reward Ad Section -->
+        <div class="reward-section">
+            <p id="rewardText">Watch an ad to get +100 bonus points!</p>
+            <button class="reward-btn" id="rewardBtn" onclick="showRewardAd()">
+                Watch Ad for Bonus
+            </button>
+        </div>
+    </div>
+
+    <!-- Bottom Banner Ad Placeholder -->
+    <div class="ad-banner-bottom">
+        <span class="ad-label">Ad Placeholder - 728x90</span>
+        <!-- 
+        <ins class="adsbygoogle"
+             style="display:inline-block;width:728px;height:90px"
+             data-ad-client="ca-pub-XXXXXX"
+             data-ad-slot="ZZZZZZ"></ins>
+        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        -->
+    </div>
+
+    <!-- Interstitial Ad Placeholder -->
+    <div class="interstitial-placeholder" id="interstitialAd">
+        <div class="interstitial-content">
+            <h2 id="adTitle">Advertisement</h2>
+            <p id="adDesc">Your ad will be displayed here</p>
+            <p>5 seconds...</p>
+            <button class="skip-btn" onclick="closeInterstitial()" id="skipBtn">Skip Ad</button>
+        </div>
+    </div>
+
+    <footer>
+        <p id="footerText">
+            <a href="#" onclick="showPrivacyPolicy()">Privacy Policy</a> | 
+            <a href="#" onclick="showTerms()">Terms of Service</a>
+        </p>
+        <p style="margin-top: 10px; font-size: 0.8em;">© 2024 Tap Master. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Language Data
+        const translations = {
+            en: {
+                title: "Tap Master",
+                subtitle: "Tap the button as fast as you can!",
+                scoreLabel: "SCORE",
+                tapBtn: "TAP ME!",
+                best: "Best",
+                tps: "Taps/sec",
+                total: "Total",
+                rewardText: "Watch an ad to get +100 bonus points!",
+                rewardBtn: "Watch Ad for Bonus",
+                adTitle: "Advertisement",
+                adDesc: "Your ad will be displayed here",
+                skipBtn: "Skip Ad",
+                langBtn: "中文",
+                privacy: "Privacy Policy",
+                terms: "Terms of Service"
+            },
+            zh: {
+                title: "点击大师",
+                subtitle: "尽可能快地点击按钮！",
+                scoreLabel: "得分",
+                tapBtn: "点我！",
+                best: "最高分",
+                tps: "点击/秒",
+                total: "总点击",
+                rewardText: "观看广告获得 +100  bonus 分数！",
+                rewardBtn: "观看广告获取奖励",
+                adTitle: "广告",
+                adDesc: "广告将在此处显示",
+                skipBtn: "跳过广告",
+                langBtn: "English",
+                privacy: "隐私政策",
+                terms: "服务条款"
+            }
+        };
+
+        let currentLang = 'en';
+        let score = 0;
+        let bestScore = localStorage.getItem('bestScore') || 0;
+        let totalTaps = parseInt(localStorage.getItem('totalTaps')) || 0;
+        let startTime = Date.now();
+        let lastTapTime = Date.now();
+        let tapCount = 0;
+
+        // Initialize
+        document.getElementById('bestScore').textContent = bestScore;
+        document.getElementById('totalTaps').textContent = totalTaps;
+
+        // Update taps per second
+        setInterval(() => {
+            const now = Date.now();
+            const elapsed = (now - lastTapTime) / 1000;
+            if (elapsed > 1) {
+                document.getElementById('tapsPerSec').textContent = '0';
+            }
+        }, 1000);
+
+        function handleTap() {
+            score++;
+            totalTaps++;
+            tapCount++;
+            lastTapTime = Date.now();
+
+            // Update display
+            const scoreEl = document.getElementById('score');
+            scoreEl.textContent = score;
+            scoreEl.classList.add('pop');
+            setTimeout(() => scoreEl.classList.remove('pop'), 100);
+
+            // Update stats
+            document.getElementById('totalTaps').textContent = totalTaps;
+
+            // Calculate TPS
+            const elapsed = (Date.now() - startTime) / 1000;
+            const tps = (tapCount / elapsed).toFixed(1);
+            document.getElementById('tapsPerSec').textContent = tps;
+
+            // Update best score
+            if (score > bestScore) {
+                bestScore = score;
+                localStorage.setItem('bestScore', bestScore);
+                document.getElementById('bestScore').textContent = bestScore;
+            }
+
+            localStorage.setItem('totalTaps', totalTaps);
+
+            // Create particle effect
+            createParticle(event);
+
+            // Show interstitial ad every 50 taps (demo purpose)
+            if (score % 50 === 0) {
+                setTimeout(showInterstitial, 500);
+            }
+        }
+
+        function createParticle(e) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.textContent = '+1';
+            particle.style.left = (e.clientX || window.innerWidth/2) + 'px';
+            particle.style.top = (e.clientY || window.innerHeight/2) + 'px';
+            document.body.appendChild(particle);
+            setTimeout(() => particle.remove(), 3000);
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'zh' : 'en';
+            const t = translations[currentLang];
+
+            document.getElementById('gameTitle').textContent = t.title;
+            document.getElementById('gameSubtitle').textContent = t.subtitle;
+            document.getElementById('scoreLabel').textContent = t.scoreLabel;
+            document.getElementById('tapBtn').textContent = t.tapBtn;
+            document.getElementById('bestLabel').textContent = t.best;
+            document.getElementById('tpsLabel').textContent = t.tps;
+            document.getElementById('totalLabel').textContent = t.total;
+            document.getElementById('rewardText').textContent = t.rewardText;
+            document.getElementById('rewardBtn').textContent = t.rewardBtn;
+            document.getElementById('adTitle').textContent = t.adTitle;
+            document.getElementById('adDesc').textContent = t.adDesc;
+            document.getElementById('skipBtn').textContent = t.skipBtn;
+            document.getElementById('langBtn').textContent = t.langBtn;
+
+            // Update footer links
+            const footerLinks = document.querySelectorAll('footer a');
+            footerLinks[0].textContent = t.privacy;
+            footerLinks[1].textContent = t.terms;
+        }
+
+        function showRewardAd() {
+            // Simulate reward ad
+            const btn = document.getElementById('rewardBtn');
+            btn.disabled = true;
+            btn.textContent = currentLang === 'en' ? 'Loading Ad...' : '加载广告...';
+
+            setTimeout(() => {
+                // Add bonus
+                score += 100;
+                document.getElementById('score').textContent = score;
+
+                // Reset button
+                btn.disabled = false;
+                const t = translations[currentLang];
+                btn.textContent = t.rewardBtn;
+
+                // Show success message
+                alert(currentLang === 'en' ? 'You earned +100 points!' : '你获得了 +100 分！');
+            }, 2000);
+        }
+
+        function showInterstitial() {
+            document.getElementById('interstitialAd').style.display = 'flex';
+            let countdown = 5;
+            const skipBtn = document.getElementById('skipBtn');
+            skipBtn.textContent = (currentLang === 'en' ? 'Skip Ad (' : '跳过广告 (') + countdown + ')';
+            skipBtn.disabled = true;
+
+            const timer = setInterval(() => {
+                countdown--;
+                if (countdown > 0) {
+                    skipBtn.textContent = (currentLang === 'en' ? 'Skip Ad (' : '跳过广告 (') + countdown + ')';
+                } else {
+                    clearInterval(timer);
+                    skipBtn.disabled = false;
+                    skipBtn.textContent = translations[currentLang].skipBtn;
+                }
+            }, 1000);
+        }
+
+        function closeInterstitial() {
+            document.getElementById('interstitialAd').style.display = 'none';
+        }
+
+        function showPrivacyPolicy() {
+            alert(currentLang === 'en' ? 
+                'Privacy Policy: This game uses Google AdSense and Analytics. We collect anonymous usage data to improve the game experience.' : 
+                '隐私政策：本游戏使用 Google AdSense 和 Analytics。我们收集匿名使用数据以改善游戏体验。');
+        }
+
+        function showTerms() {
+            alert(currentLang === 'en' ? 
+                'Terms of Service: By playing this game, you agree to our terms. The game is provided as-is for entertainment purposes.' : 
+                '服务条款：通过玩本游戏，你同意我们的条款。游戏按原样提供，仅供娱乐用途。');
+        }
+
+        // Auto-save game state
+        setInterval(() => {
+            localStorage.setItem('currentScore', score);
+        }, 5000);
+
+        // Resume score on load
+        const savedScore = localStorage.getItem('currentScore');
+        if (savedScore) {
+            score = parseInt(savedScore);
+            document.getElementById('score').textContent = score;
+        }
+    </script>
+</body>
+</html>
